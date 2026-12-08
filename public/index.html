@@ -3,142 +3,803 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Control de Actualizaciones</title>
+
 <style>
-:root{--bg:#07111f;--panel:#0d1b2d;--border:rgba(148,163,184,.18);--text:#e8eef7;--muted:#94a3b8;--green:#22c55e;--yellow:#f59e0b;--red:#ef4444}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif}
-.dashboard{width:min(1250px,100%);margin:auto;padding:24px}.header{display:flex;justify-content:space-between;gap:20px;margin-bottom:20px}
-h1{margin:0;font-size:32px}.sub{margin-top:7px;color:var(--muted);font-size:13px}.status{padding:9px 13px;border:1px solid var(--border);border-radius:999px;background:var(--panel);color:var(--muted);font-size:12px;height:max-content}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(280px,1fr));gap:14px}.card{position:relative;padding:18px 18px 17px 21px;border:1px solid var(--border);border-radius:16px;background:linear-gradient(180deg,rgba(17,36,58,.98),rgba(13,27,45,.98))}
-.card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--yellow)}.card.ok:before{background:var(--green)}.card.error:before{background:var(--red)}.card.atrasado{background:linear-gradient(180deg,rgba(127,29,29,.96),rgba(69,10,10,.96));border-color:rgba(239,68,68,.55)}.card.atrasado:before{background:var(--red)}
-.nombre{color:#cbd5e1;font-size:12px;font-weight:800;letter-spacing:.55px;text-transform:uppercase}.fecha{margin-top:15px;font-size:20px;font-weight:800}.detalle{margin-top:9px;color:var(--muted);font-size:10px}
-.footer{display:flex;justify-content:space-between;gap:16px;margin-top:18px;color:var(--muted);font-size:10px}
-@media(max-width:760px){.dashboard{padding:12px}.header{display:block}.status{display:inline-block;margin-top:10px}.grid{grid-template-columns:1fr}.fecha{font-size:17px}.footer{display:block}}
+:root{
+    --bg:#07111f;
+    --panel:#0d1b2d;
+    --border:rgba(148,163,184,.18);
+    --text:#e8eef7;
+    --muted:#94a3b8;
+    --green:#22c55e;
+    --yellow:#f59e0b;
+    --red:#ef4444;
+}
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    min-height:100vh;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Inter,"Segoe UI",Arial,sans-serif;
+}
+
+.dashboard{
+    width:min(1250px,100%);
+    margin:auto;
+    padding:24px;
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    gap:20px;
+    margin-bottom:20px;
+}
+
+h1{
+    margin:0;
+    font-size:32px;
+}
+
+.sub{
+    margin-top:7px;
+    color:var(--muted);
+    font-size:13px;
+}
+
+.status{
+    padding:9px 13px;
+    border:1px solid var(--border);
+    border-radius:999px;
+    background:var(--panel);
+    color:var(--muted);
+    font-size:12px;
+    height:max-content;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(280px,1fr));
+    gap:14px;
+}
+
+.card{
+    position:relative;
+    padding:18px 18px 17px 21px;
+    border:1px solid var(--border);
+    border-radius:16px;
+    background:linear-gradient(
+        180deg,
+        rgba(17,36,58,.98),
+        rgba(13,27,45,.98)
+    );
+}
+
+.card:before{
+    content:"";
+    position:absolute;
+    left:0;
+    top:0;
+    bottom:0;
+    width:4px;
+    background:var(--yellow);
+}
+
+.card.ok:before{
+    background:var(--green);
+}
+
+.card.error:before{
+    background:var(--red);
+}
+
+.card.atrasado{
+    background:linear-gradient(
+        180deg,
+        rgba(127,29,29,.96),
+        rgba(69,10,10,.96)
+    );
+    border-color:rgba(239,68,68,.55);
+}
+
+.card.atrasado:before{
+    background:var(--red);
+}
+
+.nombre{
+    color:#cbd5e1;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:.55px;
+    text-transform:uppercase;
+}
+
+.fecha{
+    margin-top:15px;
+    font-size:20px;
+    font-weight:800;
+}
+
+.detalle{
+    margin-top:9px;
+    color:var(--muted);
+    font-size:10px;
+}
+
+.footer{
+    display:flex;
+    justify-content:space-between;
+    gap:16px;
+    margin-top:18px;
+    color:var(--muted);
+    font-size:10px;
+}
+
+@media(max-width:760px){
+
+    .dashboard{
+        padding:12px;
+    }
+
+    .header{
+        display:block;
+    }
+
+    .status{
+        display:inline-block;
+        margin-top:10px;
+    }
+
+    .grid{
+        grid-template-columns:1fr;
+    }
+
+    .fecha{
+        font-size:17px;
+    }
+
+    .footer{
+        display:block;
+    }
+}
 </style>
 </head>
+
 <body>
+
 <main class="dashboard">
+
 <header class="header">
-<div><h1>Control de Actualizaciones</h1><div class="sub">Estado consolidado de fuentes de datos</div></div>
-<div id="estadoGeneral" class="status">Cargando datos…</div>
+
+    <div>
+        <h1>Control de Actualizaciones</h1>
+
+        <div class="sub">
+            Estado consolidado de fuentes de datos
+        </div>
+    </div>
+
+    <div id="estadoGeneral" class="status">
+        Cargando datos…
+    </div>
+
 </header>
+
 <section id="grid" class="grid"></section>
-<div class="footer"><span id="ultimaConsulta">Última consulta: —</span><span>Actualización automática cada 5 minutos</span></div>
+
+<div class="footer">
+
+    <span id="ultimaConsulta">
+        Última consulta: —
+    </span>
+
+    <span>
+        Actualización automática cada 5 minutos
+    </span>
+
+</div>
+
 </main>
+
 <script>
-const FUENTES=[
-{nombre:"AGREGAR CONDUCTORES A REMITO SP",url:"/api/agregar-conductores"},
-{nombre:"CONSULTAS SISTEMA",url:"/api/consultas-sistema"},
-{nombre:"MEDICIONES PLANTA",url:"/api/mediciones-planta"},
-{nombre:"PILAS Online",url:"/api/pilas-online"},
-{nombre:"ESTADO REMITOS",url:"/api/estado-remitos"},
-{nombre:"PLANILLA",url:"/api/planilla"},
-{nombre:"PLANILLA JAUSER",url:"/api/planilla-jauser"},
-{nombre:"TABLERO ArcGis",url:"/api/tablero-arcgis"},
-{nombre:"DESCARGA CIERRE TURNO",url:"/api/descarga-cierre-turno"},
-{nombre:"CONTADOR RENDIMIENTOS DENSIDAD BASICA",url:"/api/contador-rendimientos-densidad"},
-{nombre:"API MEDICIONES FAS",url:"/api/mediciones-fas"},
-{nombre:"MUESTRAS CIERRE",url:"/api/muestras-cierre"}
+
+const FUENTES = [
+
+    {
+        nombre:"AGREGAR CONDUCTORES A REMITO SP",
+        url:"/api/agregar-conductores"
+    },
+
+    {
+        nombre:"CONSULTAS SISTEMA",
+        url:"/api/consultas-sistema"
+    },
+
+    {
+        nombre:"MEDICIONES PLANTA",
+        url:"/api/mediciones-planta"
+    },
+
+    {
+        nombre:"PILAS ONLINE",
+        url:"/api/pilas-online"
+    },
+
+    {
+        nombre:"ESTADO REMITOS",
+        url:"/api/estado-remitos"
+    },
+
+    {
+        nombre:"PLANILLA",
+        url:"/api/planilla"
+    },
+
+    {
+        nombre:"PLANILLA JAUSER",
+        url:"/api/planilla-jauser"
+    },
+
+    {
+        nombre:"TABLERO ARCGIS",
+        url:"/api/tablero-arcgis"
+    },
+
+    {
+        nombre:"DESCARGA CIERRE TURNO",
+        url:"/api/descarga-cierre-turno"
+    },
+
+    {
+        nombre:"CONTADOR RENDIMIENTOS DENSIDAD BÁSICA",
+        url:"/api/contador-rendimientos-densidad"
+    },
+
+    {
+        nombre:"API MEDICIONES FAS",
+        url:"/api/mediciones-fas"
+    },
+
+    {
+        nombre:"MUESTRAS CIERRE",
+        url:"/api/muestras-cierre"
+    },
+
+    {
+        nombre:"CONTROL PC EMBARQUE",
+        url:"/api/control-pc-embarque",
+        soloHora:true
+    }
+
 ];
-const INTERVALO=5*60*1000;
-const grid=document.getElementById("grid"),estadoGeneral=document.getElementById("estadoGeneral"),ultimaConsulta=document.getElementById("ultimaConsulta");
 
-function esc(v){return String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;")}
 
-function buscarActualizado(d,p=0){
- if(d==null||p>5)return null;
- if(typeof d==="object"&&!Array.isArray(d)){
-  for(const c of ["actualizado","Actualizado","ACTUALIZADO","actualizacion","Actualizacion","ACTUALIZACION","fechaActualizacion","fecha_actualizacion","ultimaActualizacion","ultima_actualizacion","ultimoGuardado","ultimo_guardado"]){
-   if(Object.prototype.hasOwnProperty.call(d,c)&&d[c]!=null&&String(d[c]).trim()!=="")return String(d[c]).trim();
-  }
-  for(const v of Object.values(d)){if(v&&typeof v==="object"){const e=buscarActualizado(v,p+1);if(e)return e}}
- }
- if(Array.isArray(d)){for(const i of d.slice(0,30)){const e=buscarActualizado(i,p+1);if(e)return e}}
- return null;
+const INTERVALO = 5 * 60 * 1000;
+
+const grid = document.getElementById("grid");
+
+const estadoGeneral =
+    document.getElementById("estadoGeneral");
+
+const ultimaConsulta =
+    document.getElementById("ultimaConsulta");
+
+
+function esc(valor){
+
+    return String(valor)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
 }
 
-function formatear(v){
- if(!v)return null;
- let t=String(v).trim().replace(/^Actualizado:\s*/i,"").replace(/^Act\.\s*/i,"").trim();
- const f=new Date(t);
- if(!Number.isNaN(f.getTime()))return new Intl.DateTimeFormat("es-UY",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}).format(f);
- return t;
+
+function buscarActualizado(datos, profundidad = 0){
+
+    if(
+        datos === null ||
+        datos === undefined ||
+        profundidad > 5
+    ){
+        return null;
+    }
+
+    if(
+        typeof datos === "object" &&
+        !Array.isArray(datos)
+    ){
+
+        const posiblesCampos = [
+
+            "actualizado",
+            "Actualizado",
+            "ACTUALIZADO",
+
+            "actualizacion",
+            "Actualizacion",
+            "ACTUALIZACION",
+
+            "fechaActualizacion",
+            "fecha_actualizacion",
+
+            "ultimaActualizacion",
+            "ultima_actualizacion",
+
+            "ultimoGuardado",
+            "ultimo_guardado"
+        ];
+
+        for(const campo of posiblesCampos){
+
+            if(
+                Object.prototype.hasOwnProperty.call(
+                    datos,
+                    campo
+                ) &&
+                datos[campo] !== null &&
+                datos[campo] !== undefined &&
+                String(datos[campo]).trim() !== ""
+            ){
+                return String(
+                    datos[campo]
+                ).trim();
+            }
+        }
+
+        for(const valor of Object.values(datos)){
+
+            if(
+                valor &&
+                typeof valor === "object"
+            ){
+
+                const encontrado = buscarActualizado(
+                    valor,
+                    profundidad + 1
+                );
+
+                if(encontrado){
+                    return encontrado;
+                }
+            }
+        }
+    }
+
+    if(Array.isArray(datos)){
+
+        for(const elemento of datos.slice(0,30)){
+
+            const encontrado = buscarActualizado(
+                elemento,
+                profundidad + 1
+            );
+
+            if(encontrado){
+                return encontrado;
+            }
+        }
+    }
+
+    return null;
 }
 
-async function leerFuente(f){
- try{
-  const sep=f.url.includes("?")?"&":"?";
-  const r=await fetch(`${f.url}${sep}t=${Date.now()}`,{cache:"no-store"});
-  if(!r.ok)throw new Error(`HTTP ${r.status}`);
-  const txt=await r.text();
-  let d;try{d=JSON.parse(txt)}catch{throw new Error("JSON inválido")}
-  const a=buscarActualizado(d);
-  if(!a)return{nombre:f.nombre,estado:"error",fecha:null,fechaOrden:0,detalle:'No se encontró el campo "actualizado"'};
 
-  let textoFecha=String(a).trim().replace(/^Actualizado:\s*/i,"").replace(/^Act\.\s*/i,"").trim();
-  let fechaParseada=new Date(textoFecha);
+function limpiarTextoFecha(valor){
 
-  // Compatibilidad adicional con dd/mm/yyyy hh:mm
-  if(Number.isNaN(fechaParseada.getTime())){
-      const m=textoFecha.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
-      if(m){
-          fechaParseada=new Date(
-              Number(m[3]),
-              Number(m[2])-1,
-              Number(m[1]),
-              Number(m[4]||0),
-              Number(m[5]||0),
-              Number(m[6]||0)
-          );
-      }
-  }
-
-  return{
-      nombre:f.nombre,
-      estado:"ok",
-      fecha:formatear(a),
-      fechaOrden:Number.isNaN(fechaParseada.getTime()) ? 0 : fechaParseada.getTime(),
-      detalle:""
-  };
- }catch(e){return{nombre:f.nombre,estado:"error",fecha:null,fechaOrden:0,detalle:e instanceof Error?e.message:String(e)}}
+    return String(valor)
+        .trim()
+        .replace(
+            /^Actualizado:\s*/i,
+            ""
+        )
+        .replace(
+            /^Act\.\s*/i,
+            ""
+        )
+        .trim();
 }
+
+
+function convertirAFecha(valor){
+
+    if(!valor){
+        return null;
+    }
+
+    const textoFecha = limpiarTextoFecha(valor);
+
+    let fecha = new Date(textoFecha);
+
+    /*
+    Compatibilidad adicional para:
+
+    dd/mm/yyyy
+    dd/mm/yyyy hh:mm
+    dd/mm/yyyy hh:mm:ss
+    */
+
+    if(Number.isNaN(fecha.getTime())){
+
+        const coincidencia = textoFecha.match(
+            /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/
+        );
+
+        if(coincidencia){
+
+            fecha = new Date(
+                Number(coincidencia[3]),
+                Number(coincidencia[2]) - 1,
+                Number(coincidencia[1]),
+                Number(coincidencia[4] || 0),
+                Number(coincidencia[5] || 0),
+                Number(coincidencia[6] || 0)
+            );
+        }
+    }
+
+    if(Number.isNaN(fecha.getTime())){
+        return null;
+    }
+
+    return fecha;
+}
+
+
+function formatearFechaCompleta(valor){
+
+    const fecha = convertirAFecha(valor);
+
+    if(!fecha){
+        return limpiarTextoFecha(valor);
+    }
+
+    return new Intl.DateTimeFormat(
+        "es-UY",
+        {
+            day:"2-digit",
+            month:"2-digit",
+            year:"numeric",
+            hour:"2-digit",
+            minute:"2-digit",
+            hour12:false
+        }
+    ).format(fecha);
+}
+
+
+function formatearSoloHora(valor){
+
+    const fecha = convertirAFecha(valor);
+
+    if(fecha){
+
+        return new Intl.DateTimeFormat(
+            "es-UY",
+            {
+                hour:"2-digit",
+                minute:"2-digit",
+                hour12:false
+            }
+        ).format(fecha);
+    }
+
+    /*
+    Si el valor no puede convertirse directamente,
+    intenta encontrar una hora dentro del texto.
+    */
+
+    const textoFecha = limpiarTextoFecha(valor);
+
+    const coincidenciaHora = textoFecha.match(
+        /(?:^|\s)(\d{1,2}):(\d{2})(?::\d{2})?(?:\s|$)/
+    );
+
+    if(coincidenciaHora){
+
+        return (
+            String(coincidenciaHora[1]).padStart(2,"0") +
+            ":" +
+            coincidenciaHora[2]
+        );
+    }
+
+    return textoFecha;
+}
+
+
+async function leerFuente(fuente){
+
+    try{
+
+        const separador =
+            fuente.url.includes("?")
+                ? "&"
+                : "?";
+
+        const respuesta = await fetch(
+            `${fuente.url}${separador}t=${Date.now()}`,
+            {
+                cache:"no-store"
+            }
+        );
+
+        if(!respuesta.ok){
+
+            throw new Error(
+                `HTTP ${respuesta.status}`
+            );
+        }
+
+        const textoRespuesta =
+            await respuesta.text();
+
+        let datos;
+
+        try{
+
+            datos = JSON.parse(
+                textoRespuesta
+            );
+
+        }catch{
+
+            throw new Error(
+                "JSON inválido"
+            );
+        }
+
+        const actualizado =
+            buscarActualizado(datos);
+
+        if(!actualizado){
+
+            return {
+
+                nombre:fuente.nombre,
+
+                estado:"error",
+
+                fecha:null,
+
+                fechaOrden:0,
+
+                detalle:
+                    'No se encontró el campo "actualizado"',
+
+                soloHora:
+                    fuente.soloHora === true
+            };
+        }
+
+        const fechaParseada =
+            convertirAFecha(actualizado);
+
+        const fechaMostrada =
+            fuente.soloHora === true
+                ? formatearSoloHora(actualizado)
+                : formatearFechaCompleta(actualizado);
+
+        return {
+
+            nombre:
+                fuente.nombre,
+
+            estado:
+                "ok",
+
+            fecha:
+                fechaMostrada,
+
+            fechaOrden:
+                fechaParseada
+                    ? fechaParseada.getTime()
+                    : 0,
+
+            detalle:
+                "",
+
+            soloHora:
+                fuente.soloHora === true
+        };
+
+    }catch(error){
+
+        return {
+
+            nombre:
+                fuente.nombre,
+
+            estado:
+                "error",
+
+            fecha:
+                null,
+
+            fechaOrden:
+                0,
+
+            detalle:
+                error instanceof Error
+                    ? error.message
+                    : String(error),
+
+            soloHora:
+                fuente.soloHora === true
+        };
+    }
+}
+
 
 function minutosDesdeActualizacion(item){
- if(!item || !item.fechaOrden) return null;
- return Math.floor((Date.now() - item.fechaOrden) / 60000);
+
+    if(
+        !item ||
+        !item.fechaOrden
+    ){
+        return null;
+    }
+
+    return Math.floor(
+        (
+            Date.now() -
+            item.fechaOrden
+        ) / 60000
+    );
 }
 
-function render(r){
- grid.innerHTML=r.map(i=>{
-   const minutos=minutosDesdeActualizacion(i);
-   const atrasado=i.estado==="ok" && minutos!==null && minutos>30;
-   const clase=atrasado ? "atrasado" : i.estado;
-   const detalle=atrasado
-      ? `Hace ${minutos} min · supera 30 min`
-      : (i.detalle ? i.detalle : "&nbsp;");
 
-   return `<article class="card ${clase}"><div class="nombre">${esc(i.nombre)}</div><div class="fecha">${esc(i.estado==="ok"?"Actualizado: "+i.fecha:"No disponible")}</div><div class="detalle">${detalle==="&nbsp;" ? detalle : esc(detalle)}</div></article>`;
- }).join("");
+function render(resultados){
+
+    grid.innerHTML = resultados.map(
+        item => {
+
+            const minutos =
+                minutosDesdeActualizacion(item);
+
+            const atrasado =
+                item.estado === "ok" &&
+                minutos !== null &&
+                minutos > 30;
+
+            const clase =
+                atrasado
+                    ? "atrasado"
+                    : item.estado;
+
+            const detalle = atrasado
+                ? `Hace ${minutos} min · supera 30 min`
+                : (
+                    item.detalle
+                        ? item.detalle
+                        : "&nbsp;"
+                );
+
+            const textoActualizacion =
+                item.estado === "ok"
+                    ? "Actualizado: " + item.fecha
+                    : "No disponible";
+
+            return `
+                <article class="card ${clase}">
+
+                    <div class="nombre">
+                        ${esc(item.nombre)}
+                    </div>
+
+                    <div class="fecha">
+                        ${esc(textoActualizacion)}
+                    </div>
+
+                    <div class="detalle">
+                        ${
+                            detalle === "&nbsp;"
+                                ? detalle
+                                : esc(detalle)
+                        }
+                    </div>
+
+                </article>
+            `;
+        }
+    ).join("");
 }
+
 
 async function cargar(){
- estadoGeneral.textContent="Actualizando…";
- let r=await Promise.all(FUENTES.map(leerFuente));
 
- // Orden cronológico: fecha/hora más antigua -> más reciente.
- r.sort((a,b)=>{
-     if(a.estado==="ok" && b.estado!=="ok") return -1;
-     if(a.estado!=="ok" && b.estado==="ok") return 1;
-     return (a.fechaOrden||0) - (b.fechaOrden||0);
- });
+    estadoGeneral.textContent =
+        "Actualizando…";
 
- render(r);
- const e=r.filter(i=>i.estado!=="ok").length;
- estadoGeneral.textContent=e===0?"Todos los datos disponibles":`${e} ${e===1?"fuente con error":"fuentes con error"}`;
- ultimaConsulta.textContent="Última consulta: "+new Intl.DateTimeFormat("es-UY",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date());
+    let resultados = await Promise.all(
+        FUENTES.map(leerFuente)
+    );
+
+    /*
+    Orden cronológico:
+    fecha/hora más antigua primero;
+    fecha/hora más reciente después.
+    */
+
+    resultados.sort(
+        (a,b) => {
+
+            if(
+                a.estado === "ok" &&
+                b.estado !== "ok"
+            ){
+                return -1;
+            }
+
+            if(
+                a.estado !== "ok" &&
+                b.estado === "ok"
+            ){
+                return 1;
+            }
+
+            return (
+                (a.fechaOrden || 0) -
+                (b.fechaOrden || 0)
+            );
+        }
+    );
+
+    render(resultados);
+
+    const cantidadErrores =
+        resultados.filter(
+            item => item.estado !== "ok"
+        ).length;
+
+    estadoGeneral.textContent =
+        cantidadErrores === 0
+            ? "Todos los datos disponibles"
+            : (
+                cantidadErrores +
+                " " +
+                (
+                    cantidadErrores === 1
+                        ? "fuente con error"
+                        : "fuentes con error"
+                )
+            );
+
+    ultimaConsulta.textContent =
+        "Última consulta: " +
+        new Intl.DateTimeFormat(
+            "es-UY",
+            {
+                day:"2-digit",
+                month:"2-digit",
+                year:"numeric",
+                hour:"2-digit",
+                minute:"2-digit",
+                second:"2-digit",
+                hour12:false
+            }
+        ).format(
+            new Date()
+        );
 }
+
+
 cargar();
-setInterval(cargar,INTERVALO);
+
+setInterval(
+    cargar,
+    INTERVALO
+);
+
 </script>
+
 </body>
 </html>
