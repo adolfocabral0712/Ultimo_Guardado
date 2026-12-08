@@ -273,9 +273,9 @@ const FUENTES = [
     },
 
     {
-        nombre:"CONTROL PC EMBARQUE",
+        nombre:"ENVÍO DE CORREOS",
         url:"/api/control-pc-embarque",
-        soloHora:true
+        campoActualizado:"envioCorreos.ultimoGuardado"
     }
 
 ];
@@ -283,7 +283,8 @@ const FUENTES = [
 
 const INTERVALO = 5 * 60 * 1000;
 
-const grid = document.getElementById("grid");
+const grid =
+    document.getElementById("grid");
 
 const estadoGeneral =
     document.getElementById("estadoGeneral");
@@ -303,6 +304,49 @@ function esc(valor){
 }
 
 
+function buscarCampoPorRuta(datos, ruta){
+
+    if(
+        !datos ||
+        typeof datos !== "object" ||
+        !ruta
+    ){
+        return null;
+    }
+
+    const partes = ruta.split(".");
+
+    let valor = datos;
+
+    for(const parte of partes){
+
+        if(
+            valor === null ||
+            valor === undefined ||
+            typeof valor !== "object" ||
+            !Object.prototype.hasOwnProperty.call(
+                valor,
+                parte
+            )
+        ){
+            return null;
+        }
+
+        valor = valor[parte];
+    }
+
+    if(
+        valor === null ||
+        valor === undefined ||
+        String(valor).trim() === ""
+    ){
+        return null;
+    }
+
+    return String(valor).trim();
+}
+
+
 function buscarActualizado(datos, profundidad = 0){
 
     if(
@@ -318,27 +362,22 @@ function buscarActualizado(datos, profundidad = 0){
         !Array.isArray(datos)
     ){
 
-        const posiblesCampos = [
-
+        const campos = [
             "actualizado",
             "Actualizado",
             "ACTUALIZADO",
-
             "actualizacion",
             "Actualizacion",
             "ACTUALIZACION",
-
             "fechaActualizacion",
             "fecha_actualizacion",
-
             "ultimaActualizacion",
             "ultima_actualizacion",
-
             "ultimoGuardado",
             "ultimo_guardado"
         ];
 
-        for(const campo of posiblesCampos){
+        for(const campo of campos){
 
             if(
                 Object.prototype.hasOwnProperty.call(
@@ -362,10 +401,11 @@ function buscarActualizado(datos, profundidad = 0){
                 typeof valor === "object"
             ){
 
-                const encontrado = buscarActualizado(
-                    valor,
-                    profundidad + 1
-                );
+                const encontrado =
+                    buscarActualizado(
+                        valor,
+                        profundidad + 1
+                    );
 
                 if(encontrado){
                     return encontrado;
@@ -378,10 +418,11 @@ function buscarActualizado(datos, profundidad = 0){
 
         for(const elemento of datos.slice(0,30)){
 
-            const encontrado = buscarActualizado(
-                elemento,
-                profundidad + 1
-            );
+            const encontrado =
+                buscarActualizado(
+                    elemento,
+                    profundidad + 1
+                );
 
             if(encontrado){
                 return encontrado;
@@ -415,17 +456,11 @@ function convertirAFecha(valor){
         return null;
     }
 
-    const textoFecha = limpiarTextoFecha(valor);
+    const textoFecha =
+        limpiarTextoFecha(valor);
 
-    let fecha = new Date(textoFecha);
-
-    /*
-    Compatibilidad adicional para:
-
-    dd/mm/yyyy
-    dd/mm/yyyy hh:mm
-    dd/mm/yyyy hh:mm:ss
-    */
+    let fecha =
+        new Date(textoFecha);
 
     if(Number.isNaN(fecha.getTime())){
 
@@ -454,9 +489,10 @@ function convertirAFecha(valor){
 }
 
 
-function formatearFechaCompleta(valor){
+function formatearFecha(valor){
 
-    const fecha = convertirAFecha(valor);
+    const fecha =
+        convertirAFecha(valor);
 
     if(!fecha){
         return limpiarTextoFecha(valor);
@@ -473,46 +509,6 @@ function formatearFechaCompleta(valor){
             hour12:false
         }
     ).format(fecha);
-}
-
-
-function formatearSoloHora(valor){
-
-    const fecha = convertirAFecha(valor);
-
-    if(fecha){
-
-        return new Intl.DateTimeFormat(
-            "es-UY",
-            {
-                hour:"2-digit",
-                minute:"2-digit",
-                hour12:false
-            }
-        ).format(fecha);
-    }
-
-    /*
-    Si el valor no puede convertirse directamente,
-    intenta encontrar una hora dentro del texto.
-    */
-
-    const textoFecha = limpiarTextoFecha(valor);
-
-    const coincidenciaHora = textoFecha.match(
-        /(?:^|\s)(\d{1,2}):(\d{2})(?::\d{2})?(?:\s|$)/
-    );
-
-    if(coincidenciaHora){
-
-        return (
-            String(coincidenciaHora[1]).padStart(2,"0") +
-            ":" +
-            coincidenciaHora[2]
-        );
-    }
-
-    return textoFecha;
 }
 
 
@@ -557,36 +553,49 @@ async function leerFuente(fuente){
             );
         }
 
-        const actualizado =
-            buscarActualizado(datos);
+        let actualizado;
+
+        if(fuente.campoActualizado){
+
+            actualizado = buscarCampoPorRuta(
+                datos,
+                fuente.campoActualizado
+            );
+
+        }else{
+
+            actualizado = buscarActualizado(
+                datos
+            );
+        }
 
         if(!actualizado){
 
+            const campoBuscado =
+                fuente.campoActualizado ||
+                "actualizado";
+
             return {
 
-                nombre:fuente.nombre,
+                nombre:
+                    fuente.nombre,
 
-                estado:"error",
+                estado:
+                    "error",
 
-                fecha:null,
+                fecha:
+                    null,
 
-                fechaOrden:0,
+                fechaOrden:
+                    0,
 
                 detalle:
-                    'No se encontró el campo "actualizado"',
-
-                soloHora:
-                    fuente.soloHora === true
+                    `No se encontró el campo "${campoBuscado}"`
             };
         }
 
         const fechaParseada =
             convertirAFecha(actualizado);
-
-        const fechaMostrada =
-            fuente.soloHora === true
-                ? formatearSoloHora(actualizado)
-                : formatearFechaCompleta(actualizado);
 
         return {
 
@@ -597,7 +606,7 @@ async function leerFuente(fuente){
                 "ok",
 
             fecha:
-                fechaMostrada,
+                formatearFecha(actualizado),
 
             fechaOrden:
                 fechaParseada
@@ -605,10 +614,7 @@ async function leerFuente(fuente){
                     : 0,
 
             detalle:
-                "",
-
-            soloHora:
-                fuente.soloHora === true
+                ""
         };
 
     }catch(error){
@@ -630,10 +636,7 @@ async function leerFuente(fuente){
             detalle:
                 error instanceof Error
                     ? error.message
-                    : String(error),
-
-            soloHora:
-                fuente.soloHora === true
+                    : String(error)
         };
     }
 }
@@ -683,7 +686,7 @@ function render(resultados){
                         : "&nbsp;"
                 );
 
-            const textoActualizacion =
+            const textoFecha =
                 item.estado === "ok"
                     ? "Actualizado: " + item.fecha
                     : "No disponible";
@@ -696,7 +699,7 @@ function render(resultados){
                     </div>
 
                     <div class="fecha">
-                        ${esc(textoActualizacion)}
+                        ${esc(textoFecha)}
                     </div>
 
                     <div class="detalle">
@@ -722,12 +725,6 @@ async function cargar(){
     let resultados = await Promise.all(
         FUENTES.map(leerFuente)
     );
-
-    /*
-    Orden cronológico:
-    fecha/hora más antigua primero;
-    fecha/hora más reciente después.
-    */
 
     resultados.sort(
         (a,b) => {
